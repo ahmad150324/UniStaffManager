@@ -1,0 +1,21 @@
+# ===== GLOBAL =====
+.DS_Store
+.env
+*.log
+
+# ===== ANDROID (frontend) =====
+frontend/.gradle/
+frontend/**/build/
+frontend/*.iml
+frontend/local.properties
+frontend/google-services.json
+frontend/.idea/
+
+# ===== BACKEND =====
+backend/build/
+backend/out/
+backend/application-local.properties
+
+# ===== IDE =====
+.vscode/
+.idea/

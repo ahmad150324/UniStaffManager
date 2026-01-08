@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "192599679212",
+    "project_id": "unistaff-manager-d6156",
+    "storage_bucket": "unistaff-manager-d6156.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:192599679212:android:eeff64ec3617165d3c05c9",
+        "android_client_info": {
+          "package_name": "com.fuuastisb.unistaffmanager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBptVTOMGrUONaAIKqSrbbV4JbWijqmfVI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
