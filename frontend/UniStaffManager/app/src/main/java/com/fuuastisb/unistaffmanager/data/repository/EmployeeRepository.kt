@@ -11,6 +11,7 @@ import com.fuuastisb.unistaffmanager.data.model.designation.Designation
 import org.json.JSONObject
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -66,7 +67,19 @@ class EmployeeRepository(
             inputStream.copyTo(output)
         }
 
-        val requestBody = tempFile.asRequestBody("image/*".toMediaType())
+//        val requestBody = tempFile.asRequestBody("image/*".toMediaType())
+        val finalMimeType = when (mimeType) {
+            "image/jpeg", "image/jpg" -> "image/jpeg"
+            "image/png" -> "image/png"
+            else -> throw IllegalArgumentException("Only JPG/JPEG/PNG images are allowed")
+        }
+
+        val requestBody = tempFile.asRequestBody(
+            finalMimeType.toMediaType()
+        )
+
+        Log.d("UPLOAD_DEBUG", "FINAL MIME SENT = $finalMimeType")
+
 
         return MultipartBody.Part.createFormData(
             partName,
