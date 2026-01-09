@@ -1,15 +1,17 @@
 package com.fuuastisb.unistaffmanager.ui.hr.employees
 
+import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.fuuastisb.unistaffmanager.data.model.employee.CreateEmployeeRequest
-import com.fuuastisb.unistaffmanager.data.model.employee.UpdateEmployeeRequest
+//import com.fuuastisb.unistaffmanager.data.model.employee.CreateEmployeeRequest
+//import com.fuuastisb.unistaffmanager.data.model.employee.UpdateEmployeeRequest
 import com.fuuastisb.unistaffmanager.data.model.employee.Employee
 import com.fuuastisb.unistaffmanager.data.repository.EmployeeRepository
 import kotlinx.coroutines.launch
 import java.util.regex.Pattern
-import com.fuuastisb.unistaffmanager.utils.FirebaseImageUploader
+import com.fuuastisb.unistaffmanager.data.model.employee.CreateEmployeeRequest
+import com.fuuastisb.unistaffmanager.data.model.employee.UpdateEmployeeRequest
 
 
 class EmployeeViewModel(
@@ -19,9 +21,6 @@ class EmployeeViewModel(
     var uiState = mutableStateOf(EmployeeUiState())
         private set
 
-    /* =======================
-       LOAD / SEARCH
-     ======================= */
     fun loadEmployees() {
         viewModelScope.launch {
             uiState.value = uiState.value.copy(isLoadingList = true)
@@ -52,9 +51,6 @@ class EmployeeViewModel(
         loadEmployees()
     }
 
-    /* =======================
-       FORM VISIBILITY
-     ======================= */
     fun openAddForm() {
 //        uiState.value = EmployeeUiState(
 //            showForm = true,
@@ -127,7 +123,6 @@ class EmployeeViewModel(
                     role = employee.role ?: "Employee",
                     employeeStatus = employee.employeeStatus ?: "Active",
 
-                    // ✅ ID-BASED (FIXED)
                     selectedDepartmentId = employee.departmentId?.toInt(),
                     selectedDesignationId = employee.designationId,
 
@@ -163,9 +158,6 @@ class EmployeeViewModel(
         uiState.value = uiState.value.update()
     }
 
-    /* =======================
-       VALIDATION
-     ======================= */
     private fun validate(): String? {
         if (uiState.value.employeeName.isBlank())
             return "Employee name is required"
@@ -195,10 +187,117 @@ class EmployeeViewModel(
         return null
     }
 
-    /* =======================
-       SUBMIT
-     ======================= */
-    fun submit(onSuccess: () -> Unit) {
+//    fun submit(
+//        context: Context,
+//        onSuccess: () -> Unit
+//    ) {
+//        val error = validate()
+//        if (error != null) {
+//            uiState.value = uiState.value.copy(formError = error)
+//            return
+//        }
+//
+//        viewModelScope.launch {
+//            uiState.value = uiState.value.copy(isSubmitting = true)
+//
+//            try {
+//                val department = uiState.value.departments.first {
+//                    it.departmentId == uiState.value.selectedDepartmentId
+//                }
+//
+//                val designation = uiState.value.designations.first {
+//                    it.designationId == uiState.value.selectedDesignationId
+//                }
+//
+//                if (uiState.value.isEditMode) {
+//                    repository.updateEmployee(
+//                        uiState.value.editingEmployeeId!!,
+//                        UpdateEmployeeRequest(
+//                            employeeName = uiState.value.employeeName,
+//                            fatherName = uiState.value.fatherName,
+//                            gender = uiState.value.gender,
+//                            email = uiState.value.email,
+//                            role = uiState.value.role,
+//                            employeeStatus = uiState.value.employeeStatus,
+//
+//                            designationId = designation.designationId,
+//                            designationName = designation.designationName,
+//                            scale = designation.scale,
+//
+//                            departmentId = department.departmentId.toLong(),
+//                            departmentName = department.departmentName,
+//                            departmentType = department.departmentType,
+//
+//                            domicile = uiState.value.domicile,
+//                            cnic = uiState.value.cnic,
+//                            mobileNumber = uiState.value.mobileNumber,
+//                            address = uiState.value.address,
+//
+//                            dateOfBirth = uiState.value.dateOfBirth,
+//                            dateOfJoining = uiState.value.dateOfJoining,
+//                            dateOfLeaving = uiState.value.dateOfLeaving,
+//                            retirementDate = uiState.value.retirementDate,
+//
+//                            qualification = uiState.value.qualification,
+//                            researchPaper = uiState.value.researchPaper,
+//                            experience = uiState.value.experience
+//                        )
+//                    )
+//                } else {
+//                    repository.createEmployee(
+//                        CreateEmployeeRequest(
+//                            employeeId = uiState.value.employeeId,
+//                            employeeName = uiState.value.employeeName,
+//                            fatherName = uiState.value.fatherName,
+//                            gender = uiState.value.gender,
+//                            email = uiState.value.email,
+//                            password = uiState.value.password,
+//                            role = uiState.value.role,
+//                            employeeStatus = uiState.value.employeeStatus,
+//
+//                            designationId = designation.designationId,
+//                            designationName = designation.designationName,
+//                            scale = designation.scale,
+//
+//                            departmentId = department.departmentId.toLong(),
+//                            departmentName = department.departmentName,
+//                            departmentType = department.departmentType,
+//
+//                            domicile = uiState.value.domicile,
+//                            cnic = uiState.value.cnic,
+//                            mobileNumber = uiState.value.mobileNumber,
+//                            address = uiState.value.address,
+//
+//                            dateOfBirth = uiState.value.dateOfBirth,
+//                            dateOfJoining = uiState.value.dateOfJoining,
+//                            dateOfLeaving = uiState.value.dateOfLeaving,
+//                            retirementDate = uiState.value.retirementDate,
+//
+//                            qualification = uiState.value.qualification,
+//                            researchPaper = uiState.value.researchPaper,
+//                            experience = uiState.value.experience
+//                        )
+//                    )
+//                }
+//
+//                uiState.value = uiState.value.copy(isSubmitting = false)
+//                closeForm()
+//                loadEmployees()
+//                onSuccess()
+//
+//            } catch (e: Exception) {
+//                uiState.value = uiState.value.copy(
+//                    isSubmitting = false,
+//                    formError = e.message
+//                )
+//            }
+//        }
+//    }
+
+    fun submit(
+        context: Context,
+        onSuccess: () -> Unit
+    ) {
         val error = validate()
         if (error != null) {
             uiState.value = uiState.value.copy(formError = error)
@@ -217,110 +316,81 @@ class EmployeeViewModel(
                     it.designationId == uiState.value.selectedDesignationId
                 }
 
-//                val imageUrl = if (uiState.value.profileImageUri != null) {
-//                    FirebaseImageUploader.uploadEmployeeImage(
-//                        employeeId = uiState.value.employeeId.ifBlank {
-//                            uiState.value.editingEmployeeId!!
-//                        },
-//                        imageUri = uiState.value.profileImageUri!!
-//                    )
-//                } else {
-//                    uiState.value.profileImageUrl
-//                }
-                val imageUrl = if (uiState.value.profileImageUri != null) {
-
-                    val safeEmployeeId =
-                        if (uiState.value.isEditMode)
-                            uiState.value.editingEmployeeId!!
-                        else
-                            uiState.value.employeeId.ifBlank {
-                                System.currentTimeMillis().toString()
-                            }
-
-                    FirebaseImageUploader.uploadEmployeeImage(
-                        employeeId = safeEmployeeId,
-                        imageUri = uiState.value.profileImageUri!!
-                    )
-
-                } else {
-                    uiState.value.profileImageUrl
-                }
-
-
-                uiState.value = uiState.value.copy(profileImageUrl = imageUrl)
-
-
                 if (uiState.value.isEditMode) {
-                    repository.updateEmployee(
-                        uiState.value.editingEmployeeId!!,
-                        UpdateEmployeeRequest(
-                            employeeName = uiState.value.employeeName,
-                            fatherName = uiState.value.fatherName,
-                            gender = uiState.value.gender,
-                            email = uiState.value.email,
-                            role = uiState.value.role,
-                            employeeStatus = uiState.value.employeeStatus,
 
-                            designationId = designation.designationId,
-                            designationName = designation.designationName,
-                            scale = designation.scale,
+                    repository.updateEmployeeMultipart(
+                        context = context,
+                        employeeId = uiState.value.editingEmployeeId!!,
 
-                            departmentId = department.departmentId.toLong(),
-                            departmentName = department.departmentName,
-                            departmentType = department.departmentType,
+                        employeeName = uiState.value.employeeName,
+                        fatherName = uiState.value.fatherName,
+                        gender = uiState.value.gender,
+                        email = uiState.value.email,
+                        role = uiState.value.role,
 
-                            domicile = uiState.value.domicile,
-                            cnic = uiState.value.cnic,
-                            mobileNumber = uiState.value.mobileNumber,
-                            address = uiState.value.address,
+                        designationId = designation.designationId,
+                        designationName = designation.designationName,
+                        scale = designation.scale,
 
-                            dateOfBirth = uiState.value.dateOfBirth,
-                            dateOfJoining = uiState.value.dateOfJoining,
-                            dateOfLeaving = uiState.value.dateOfLeaving,
-                            retirementDate = uiState.value.retirementDate,
+                        departmentId = department.departmentId.toLong(),
+                        departmentName = department.departmentName,
+                        departmentType = department.departmentType,
 
-                            qualification = uiState.value.qualification,
-                            researchPaper = uiState.value.researchPaper,
-                            experience = uiState.value.experience,
-                            profileImagePath = imageUrl
+                        domicile = uiState.value.domicile,
+                        cnic = uiState.value.cnic,
+                        mobileNumber = uiState.value.mobileNumber,
+                        address = uiState.value.address,
 
-                        )
+                        dateOfBirth = uiState.value.dateOfBirth,
+                        dateOfJoining = uiState.value.dateOfJoining,
+                        dateOfLeaving = uiState.value.dateOfLeaving,
+                        retirementDate = uiState.value.retirementDate,
+
+                        qualification = uiState.value.qualification,
+                        researchPaper = uiState.value.researchPaper,
+                        experience = uiState.value.experience,
+
+                        employeeStatus = uiState.value.employeeStatus,
+                        profileImageUri = uiState.value.profileImageUri
                     )
+
                 } else {
-                    repository.createEmployee(
-                        CreateEmployeeRequest(
-                            employeeId = uiState.value.employeeId,
-                            employeeName = uiState.value.employeeName,
-                            fatherName = uiState.value.fatherName,
-                            gender = uiState.value.gender,
-                            email = uiState.value.email,
-                            password = uiState.value.password,
-                            role = uiState.value.role,
-                            employeeStatus = uiState.value.employeeStatus,
 
-                            designationId = designation.designationId,
-                            designationName = designation.designationName,
-                            scale = designation.scale,
+                    repository.createEmployeeMultipart(
+                        context = context,
 
-                            departmentId = department.departmentId.toLong(),
-                            departmentName = department.departmentName,
-                            departmentType = department.departmentType,
+                        employeeId = uiState.value.employeeId,
+                        employeeName = uiState.value.employeeName,
+                        fatherName = uiState.value.fatherName,
+                        gender = uiState.value.gender,
+                        email = uiState.value.email,
+                        password = uiState.value.password,
+                        role = uiState.value.role,
 
-                            domicile = uiState.value.domicile,
-                            cnic = uiState.value.cnic,
-                            mobileNumber = uiState.value.mobileNumber,
-                            address = uiState.value.address,
+                        designationId = designation.designationId,
+                        designationName = designation.designationName,
+                        scale = designation.scale,
 
-                            dateOfBirth = uiState.value.dateOfBirth,
-                            dateOfJoining = uiState.value.dateOfJoining,
-                            dateOfLeaving = uiState.value.dateOfLeaving,
-                            retirementDate = uiState.value.retirementDate,
+                        departmentId = department.departmentId.toLong(),
+                        departmentName = department.departmentName,
+                        departmentType = department.departmentType,
 
-                            qualification = uiState.value.qualification,
-                            researchPaper = uiState.value.researchPaper,
-                            experience = uiState.value.experience,
-                            profileImagePath = imageUrl
-                        )
+                        domicile = uiState.value.domicile,
+                        cnic = uiState.value.cnic,
+                        mobileNumber = uiState.value.mobileNumber,
+                        address = uiState.value.address,
+
+                        dateOfBirth = uiState.value.dateOfBirth,
+                        dateOfJoining = uiState.value.dateOfJoining,
+                        dateOfLeaving = uiState.value.dateOfLeaving,
+                        retirementDate = uiState.value.retirementDate,
+
+                        qualification = uiState.value.qualification,
+                        researchPaper = uiState.value.researchPaper,
+                        experience = uiState.value.experience,
+
+                        employeeStatus = uiState.value.employeeStatus,
+                        profileImageUri = uiState.value.profileImageUri
                     )
                 }
 
@@ -337,6 +407,7 @@ class EmployeeViewModel(
             }
         }
     }
+
 
     fun deleteEmployee(employeeId: String, onSuccess: () -> Unit) {
         viewModelScope.launch {

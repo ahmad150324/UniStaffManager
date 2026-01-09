@@ -107,7 +107,6 @@ fun ManageEmployeesScreen(
                     CircularProgressIndicator(color = Color(0xFF4CAF50))
                 }
             } else {
-                // Employee List (One card per row)
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize()
@@ -127,7 +126,6 @@ fun ManageEmployeesScreen(
         }
     }
 
-    // Loading indicator for form data
     if (state.isLoadingForm) {
         AlertDialog(
             onDismissRequest = {},
@@ -137,15 +135,14 @@ fun ManageEmployeesScreen(
         )
     }
 
-    // Employee Form Dialog
     if (state.showForm) {
         EmployeeFormDialog(
             state = state,
             onDismiss = { viewModel.closeForm() },
             onSubmit = {
-                viewModel.submit(onSuccess = {
-                    // Success handled in ViewModel
-                })
+                viewModel.submit(
+                    context = navController.context,
+                    onSuccess = {})
             },
             onStateChange = { update ->
                 viewModel.updateField(update)

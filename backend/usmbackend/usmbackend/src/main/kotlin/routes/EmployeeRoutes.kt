@@ -5,6 +5,9 @@ import com.fuuastisb.models.request.UpdateEmployeeRequest
 import com.fuuastisb.models.response.BasicResponse
 import com.fuuastisb.services.EmployeeService
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.PartData
+import io.ktor.http.content.forEachPart
+import io.ktor.http.content.streamProvider
 import io.ktor.server.application.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
@@ -43,14 +46,84 @@ fun Route.employeeRoutes() {
             }
         }
 
-        /**
-         * POST /employees
-         * Add new employee (HR only)
-         */
+//        post {
+//            try {
+//                val request = call.receive<CreateEmployeeRequest>()
+//                employeeService.createEmployee(request)
+//
+//                call.respond(
+//                    HttpStatusCode.Created,
+//                    BasicResponse(
+//                        success = true,
+//                        message = "Employee created successfully"
+//                    )
+//                )
+//            } catch (e: IllegalArgumentException) {
+//                    call.respond(
+//                        HttpStatusCode.BadRequest,
+//                        mapOf("message" to e.message)
+//                    )
+//            } catch (e: Exception) {
+//                e.printStackTrace()
+//                call.respond(
+//                    HttpStatusCode.InternalServerError,
+//                    BasicResponse(
+//                        success = false,
+//                        message = "Failed to create employee"
+//                    )
+//                )
+//            }
+//        }
+
         post {
             try {
-                val request = call.receive<CreateEmployeeRequest>()
-                employeeService.createEmployee(request)
+                val multipart = call.receiveMultipart()
+                val formData = mutableMapOf<String, String>()
+                var imageBytes: ByteArray? = null
+                var imageName: String? = null
+                var imageContentType: String? = null
+
+//                multipart.forEachPart { part ->
+//                    when (part) {
+//                        is PartData.FormItem -> {
+//                            if (part.name != null) {
+//                                formData[part.name!!] = part.value
+//                            }
+//                        }
+//
+//                        is PartData.FileItem -> {
+//                            if (part.name == "profileImage") {
+//                                imageName = part.originalFileName
+//                                imageBytes = part.streamProvider().readBytes()
+//                            }
+//                        }
+//
+//                        else -> {}
+//                    }
+//                    part.dispose()
+//                }
+
+                multipart.forEachPart { part ->
+                    when (part) {
+                        is PartData.FileItem -> {
+                            if (part.name == "profileImage") {
+                                imageBytes = part.streamProvider().readBytes()
+                                imageContentType = part.contentType?.toString()
+                            }
+                        }
+                        is PartData.FormItem -> {
+                            formData[part.name!!] = part.value
+                        }
+                        else -> {}
+                    }
+                    part.dispose()
+                }
+
+                employeeService.createEmployeeMultipart(
+                    formData = formData,
+                    imageBytes = imageBytes,
+                    imageContentType = imageContentType
+                )
 
                 call.respond(
                     HttpStatusCode.Created,
@@ -59,79 +132,99 @@ fun Route.employeeRoutes() {
                         message = "Employee created successfully"
                     )
                 )
+
             } catch (e: IllegalArgumentException) {
-//                call.respond(
-//                    HttpStatusCode.BadRequest,
-//                    BasicResponse(
-//                        success = false,
-//                        message = e.message ?: "Validation error"
-//                    )
-                    call.respond(
-                        HttpStatusCode.BadRequest,
-                        mapOf("message" to e.message)
-                    )
+                call.respond(
+                    HttpStatusCode.BadRequest,
+                    mapOf("message" to e.message)
+                )
+
             } catch (e: Exception) {
                 e.printStackTrace()
                 call.respond(
                     HttpStatusCode.InternalServerError,
-                    BasicResponse(
-                        success = false,
-                        message = "Failed to create employee"
-                    )
+                    mapOf("message" to "Failed to create employee")
                 )
             }
         }
 
-        /**
-         * PUT /employees/{id}
-         * Update employee (NO password change)
-         */
+
 //        put("/{id}") {
 //            try {
-//                val employeeId = call.parameters["id"]
+//                val id = call.parameters["id"]
 //                    ?: return@put call.respond(
 //                        HttpStatusCode.BadRequest,
-//                        BasicResponse(false, "Employee ID is required")
+//                        mapOf("message" to "Employee ID is required")
 //                    )
 //
 //                val request = call.receive<UpdateEmployeeRequest>()
-//                employeeService.updateEmployee(employeeId, request)
+//                employeeService.updateEmployee(id, request)
 //
 //                call.respond(
 //                    HttpStatusCode.OK,
-//                    BasicResponse(
-//                        success = true,
-//                        message = "Employee updated successfully"
-//                    )
+//                    mapOf("message" to "Employee updated successfully")
 //                )
+//
 //            } catch (e: IllegalArgumentException) {
+//                // Validation errors (email, CNIC, format, etc.)
 //                call.respond(
 //                    HttpStatusCode.BadRequest,
-//                    BasicResponse(
-//                        success = false,
-//                        message = e.message ?: "Validation error"
-//                    )
+//                    mapOf("message" to e.message)
 //                )
+//
+//            } catch (e: IllegalStateException) {
+//                // 🔥 ROLE CONFLICTS: IC, VC, Registrar, HOD, Director
+//                call.respond(
+//                    HttpStatusCode.Conflict, // 409 is correct here
+//                    mapOf("message" to e.message)
+//                )
+//
 //            } catch (e: Exception) {
+//                e.printStackTrace()
 //                call.respond(
 //                    HttpStatusCode.InternalServerError,
-//                    BasicResponse(
-//                        success = false,
-//                        message = "Failed to update employee"
-//                    )
+//                    mapOf("message" to "Failed to update employee")
 //                )
 //            }
 //        }
+
         put("/{id}") {
             try {
-                val id = call.parameters["id"]
+                val employeeId = call.parameters["id"]
                     ?: return@put call.respond(
                         HttpStatusCode.BadRequest,
                         mapOf("message" to "Employee ID is required")
                     )
 
-                val request = call.receive<UpdateEmployeeRequest>()
-                employeeService.updateEmployee(id, request)
+                val multipart = call.receiveMultipart()
+                val formData = mutableMapOf<String, String>()
+                var imageBytes: ByteArray? = null
+                var imageName: String? = null
+                var imageContentType: String? = null
+
+                multipart.forEachPart { part ->
+                    when (part) {
+                        is PartData.FileItem -> {
+                            if (part.name == "profileImage") {
+                                imageBytes = part.streamProvider().readBytes()
+                                imageContentType = part.contentType?.toString()
+                            }
+                        }
+                        is PartData.FormItem -> {
+                            formData[part.name!!] = part.value
+                        }
+                        else -> {}
+                    }
+                    part.dispose()
+                }
+
+
+                employeeService.updateEmployeeMultipart(
+                    employeeId = employeeId,
+                    formData = formData,
+                    imageBytes = imageBytes,
+                    imageContentType = imageContentType
+                )
 
                 call.respond(
                     HttpStatusCode.OK,
@@ -139,16 +232,14 @@ fun Route.employeeRoutes() {
                 )
 
             } catch (e: IllegalArgumentException) {
-                // Validation errors (email, CNIC, format, etc.)
                 call.respond(
                     HttpStatusCode.BadRequest,
                     mapOf("message" to e.message)
                 )
 
             } catch (e: IllegalStateException) {
-                // 🔥 ROLE CONFLICTS: IC, VC, Registrar, HOD, Director
                 call.respond(
-                    HttpStatusCode.Conflict, // 409 is correct here
+                    HttpStatusCode.Conflict,
                     mapOf("message" to e.message)
                 )
 
@@ -162,10 +253,6 @@ fun Route.employeeRoutes() {
         }
 
 
-        /**
-         * DELETE /employees/{id}
-         * Delete employee (with confirmation handled on frontend)
-         */
         delete("/{id}") {
             try {
                 val employeeId = call.parameters["id"]

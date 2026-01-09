@@ -15,6 +15,7 @@ frontend/.idea/
 backend/build/
 backend/out/
 backend/application-local.properties
+backend/backend/.env
 
 # ===== IDE =====
 .vscode/

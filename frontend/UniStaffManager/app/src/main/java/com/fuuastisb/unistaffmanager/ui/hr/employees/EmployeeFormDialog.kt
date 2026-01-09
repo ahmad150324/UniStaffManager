@@ -23,7 +23,7 @@ fun EmployeeFormDialog(
     onStateChange: (EmployeeUiState.() -> EmployeeUiState) -> Unit
 ) {
     AlertDialog(
-        onDismissRequest = {}, // ❌ disable outside click
+        onDismissRequest = {},
         title = {
             Text(
                 text = if (state.isEditMode) "Update Employee" else "Add Employee",
@@ -133,9 +133,6 @@ fun EmployeeFormDialog(
                     )
                 }
 
-                /* =========================
-                   ROLE & STATUS
-                   ========================= */
                 DropdownField(
                     label = "Role",
                     options = listOf(
@@ -144,7 +141,8 @@ fun EmployeeFormDialog(
                         "IC",
                         "VC",
                         "Registrar",
-                        "Director"
+                        "Director HR",
+                        "Director Accounts"
                     ),
                     selectedValue = state.role,
                     onValueSelected = {
@@ -262,11 +260,6 @@ fun EmployeeFormDialog(
                     )
                 )
 
-
-
-                /* =========================
-                   PERSONAL INFO
-                   ========================= */
                 OutlinedTextField(
                     value = state.cnic,
                     onValueChange = { onStateChange { copy(cnic = it) } },
@@ -395,9 +388,6 @@ fun EmployeeFormDialog(
                     }
                 )
 
-                /* =========================
-                   EXPERIENCE / ACADEMIC
-                   ========================= */
                 OutlinedTextField(
                     value = state.qualification,
                     onValueChange = { onStateChange { copy(qualification = it) } },

@@ -172,25 +172,6 @@ fun AppNavGraph() {
             )
         }
 
-        // In AppNavGraph.kt -> inside NavHost
-//        composable(
-//            route = Routes.MANAGE_EMPLOYEES,
-//            arguments = listOf(
-//                navArgument("email") { type = NavType.StringType },
-//                navArgument("role") { type = NavType.StringType }
-//            )
-//        ) {
-//            val repository = EmployeeRepository(
-//                employeeApi = RetrofitClient.employeeApi,
-//                departmentApi = RetrofitClient.departmentApi,
-//                designationApi = RetrofitClient.designationApi
-//            )
-//            val factory = EmployeeViewModelFactory(repository)
-//
-//            val viewModel: EmployeeViewModel = viewModel(factory = factory)
-//
-//            ManageEmployeesScreen(viewModel = viewModel)
-//        }
         composable(
             route = Routes.MANAGE_EMPLOYEES,
             arguments = listOf(
@@ -219,9 +200,5 @@ fun AppNavGraph() {
                 role = role
             )
         }
-
-
-
-
     }
 }

@@ -7,8 +7,6 @@ class DashboardViewModel {
 
     fun getDashboardItems(role: String, email: String): List<DashboardItem> {
 
-        val homeItem = DashboardItem("Home", R.drawable.uni_logo, Routes.dashboard(email, role))
-
         val commonItems = listOf(
             DashboardItem("Profile", R.drawable.profile1, "profile"),
             DashboardItem("Attendance", R.drawable.attendance1, "attendance"),
@@ -25,6 +23,7 @@ class DashboardViewModel {
         )
 
         val hrExtras = listOf(
+            // Note: these are route templates; MainScaffold wraps them with email/role when navigating
             DashboardItem("Manage Employees", R.drawable.manageemployee1, Routes.MANAGE_EMPLOYEES),
             DashboardItem("Manage Departments", R.drawable.managedept1, Routes.MANAGE_DEPARTMENTS),
             DashboardItem("Manage Designations", R.drawable.managedept1, Routes.MANAGE_DESIGNATIONS)
@@ -37,15 +36,14 @@ class DashboardViewModel {
         )
 
         return when (role) {
-            "HOD", "Registrar", "IC", "VC", "Director HR" ->
-                commonItems + leaveApproval +
-                        if (role == "Director HR") hrExtras else emptyList()
+            "HOD", "Registrar", "IC", "VC" -> commonItems + leaveApproval
 
-            "Director Accounts" ->
-                commonItems + accountsExtra
+            // HR dashboard: keep common items + approvals + HR management
+            "Director HR" -> commonItems + leaveApproval + hrExtras
+
+            "Director Accounts" -> commonItems + accountsExtra
 
             else -> commonItems
         }
     }
 }
-

@@ -1,18 +1,5 @@
 package com.fuuastisb.unistaffmanager.data.model.employee
 
-//import kotlinx.serialization.Serializable
-//
-//@Serializable
-//data class EmployeeUiModel(
-//    val employeeId: String,
-//    val employeeName: String,
-//    val departmentName: String,
-//    val designationName: String,
-//    val role: String,
-//    val employeeStatus: String,
-//    val profileImagePath: String? = null
-//)
-
 import kotlinx.serialization.Serializable
 
 @Serializable

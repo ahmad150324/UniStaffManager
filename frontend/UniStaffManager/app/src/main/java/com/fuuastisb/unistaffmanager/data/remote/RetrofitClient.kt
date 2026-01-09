@@ -10,12 +10,13 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
 
-    private const val BASE_URL = "http://192.168.10.5:8080/"
+    private const val BASE_URL = "http://192.168.10.2:8080/"
 
     val logging = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
+    
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(logging)
         .build()
